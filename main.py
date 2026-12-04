@@ -40,3 +40,5 @@ def get_vendor(vendor_id: int):
             detail=f"Vendor with id {vendor_id} not found",
         )
     return vendor
+
+
