@@ -17,6 +17,7 @@
 - [ ] `POST /vendors` with input validation and an idempotency key
 
 ## Code and operations
+- [ ] Validate settings at startup and refuse to start on an invalid value (e.g. a `FLAKY_MODE` typo silently behaves as `off`)
 - [ ] Split into routers, models, config and a service/repository layer
 - [ ] Apply auth at router level
 - [ ] pytest tests for 200, 401, 404, 422 and pagination
