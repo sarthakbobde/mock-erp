@@ -1,7 +1,7 @@
 import os
 import secrets
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status, Query
 from fastapi.security import APIKeyHeader
 
 app = FastAPI(title="Mock Erp")
@@ -10,9 +10,12 @@ API_KEY = os.getenv("ERP_API_KEY", "dev-key")
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 VENDORS = {
-    1: {"id": 1, "name": "Acme Supplies", "status": "active"},
-    2: {"id": 2, "name": "Globex Traders", "status": "pending"},
+    i: {"id":i, "name": f"Vendor {i}", "status": "active"}
+    for i in range (1, 21)
 }
+# { key: value  for item in items }
+# squares = {n: n * n for n in range(1, 4)}
+# {1: 1, 2: 4, 3: 9}
 
 def require_api_key(key: str | None = Depends(api_key_header)):
     if key is None or not secrets.compare_digest(key.encode(), API_KEY.encode()):
@@ -26,8 +29,17 @@ def health():
     return {"status": "ok"}
 
 @app.get("/vendors", dependencies=[Depends(require_api_key)])
-def list_vendors():
-    return list(VENDORS.values())
+def list_vendors(
+    limit: int = Query(5, ge=1, le=50),
+    cursor: int = Query(0, ge=0)
+):
+    remaining = sorted(i for i in VENDORS if i > cursor)
+    page = remaining[:limit]
+    
+    return {
+        "items": [VENDORS[i] for i in page],
+        "next_cursor": page[-1] if page else None,
+    }
 
 # VENDOR_BY_ID = {vendor["id"]: vendor for vendor in VENDORS}
 
