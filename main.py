@@ -1,5 +1,7 @@
 import os
 import secrets
+import asyncio
+import random
 
 from fastapi import Depends, FastAPI, HTTPException, status, Query
 from fastapi.security import APIKeyHeader
@@ -8,6 +10,7 @@ app = FastAPI(title="Mock Erp")
 
 API_KEY = os.getenv("ERP_API_KEY", "dev-key")
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+FLAKY_MODE = os.getenv("FLAKY_MODE", "off")
 
 VENDORS = {
     i: {"id":i, "name": f"Vendor {i}", "status": "active"}
@@ -38,7 +41,7 @@ def list_vendors(
     
     return {
         "items": [VENDORS[i] for i in page],
-        "next_cursor": page[-1] if page else None,
+        "next_cursor": page[-1] if len(remaining) > limit else None,
     }
 
 # VENDOR_BY_ID = {vendor["id"]: vendor for vendor in VENDORS}
@@ -53,4 +56,17 @@ def get_vendor(vendor_id: int):
         )
     return vendor
 
+async def simulate_flakiness():
+    if FLAKY_MODE == "slow":
+        await asyncio.sleep(5)
+    if FLAKY_MODE == "error" or (FLAKY_MODE == "random" and random.random() < 0.5):
+        raise HTTPException(status_code=503, detail="ERP temporarily unavailable")
 
+@app.get(
+    "/vendors/{vendor_id}/balance",
+    dependencies=[Depends(require_api_key), Depends(simulate_flakiness)]
+)
+def get_balance(vendor_id: int):
+    if vendor_id not in VENDORS:
+        raise HTTPException(status_code=404, detail="Vendor not found")
+    return {"vendor_id": vendor_id, "balance": 5000}
