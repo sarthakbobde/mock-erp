@@ -6,6 +6,9 @@ def receive(order_id, check, result):
     # 1. find this order's page, or start a blank one
     if order_id not in orders:
         orders[order_id] = {}
+        
+    if check in orders[order_id]:
+        return None   # duplicate check result, ignore
 
     # 2. write this reply on the page
     orders[order_id][check] = result
@@ -19,7 +22,8 @@ def receive(order_id, check, result):
     return None                                    # not complete yet
 
 
-print(receive("PO-1", "inventory", "ok"))          # None
-print(receive("PO-1", "credit", "pass"))           # None
-print(receive("PO-1", "compliance", "clear"))      # the combined result
-print(orders)                                      # {}
+print(receive("PO-1", "inventory", "ok"))        # None
+print(receive("PO-1", "inventory", "CHANGED"))   # None (duplicate ignored)
+print(orders)                                    # inventory still "ok"
+print(receive("PO-1", "credit", "pass"))         # None
+print(receive("PO-1", "compliance", "clear"))    # combined result
