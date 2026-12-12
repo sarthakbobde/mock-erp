@@ -27,3 +27,10 @@ print(receive("PO-1", "inventory", "CHANGED"))   # None (duplicate ignored)
 print(orders)                                    # inventory still "ok"
 print(receive("PO-1", "credit", "pass"))         # None
 print(receive("PO-1", "compliance", "clear"))    # combined result
+
+
+ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+print([a for a in ids if a > 5])
+print([a for a in ids if a > 5][:3])
+print(ids[:3])
+print(ids[2:5])
