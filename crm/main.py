@@ -21,7 +21,7 @@ def status_for(i):
         return "approved"
 
 ACCOUNTS = {
-    i: {"id": i, "name": f'Vendor {i}', "status": status_for(i)} 
+    i: {"id": i, "vendor_id": i, "name": f'Vendor {i}', "status": status_for(i)}
     for i in range(1, 21)
 }
 
