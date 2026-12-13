@@ -1,0 +1,3 @@
+Start-Process powershell -WorkingDirectory $PSScriptRoot -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -m uvicorn main:app --port 8001"
+Start-Process powershell -WorkingDirectory $PSScriptRoot -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -m uvicorn crm.main:app --port 8002"
+Start-Process powershell -WorkingDirectory $PSScriptRoot -ArgumentList "-NoExit", "-Command", ".\.venv\Scripts\python.exe -m uvicorn documents.main:app --port 8003"
